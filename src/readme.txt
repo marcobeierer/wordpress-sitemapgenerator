@@ -67,7 +67,7 @@ The Sitemap Generator uses an external server, operated by the developer of the 
 1. Upload the 'mb-sitemap-generator' folder to the '/wp-content/plugins/' directory.
 2. Activate the plugin through the 'Plugins' menu in WordPress.
 3. Access the generator with the "Sitemap Generator" button in the sidebar and use the "Generate your sitemap" button to start the generation process. The sitemap will be saved as sitemap.xml in your WordPress root directory. **Be aware that an existing sitemap.xml file would be overwritten without asking.**
-4. Use the "Show the sitemap" button to download your sitemap and check if the generated sitemap is complete.
+4. After the sitemap is saved, use "Show the sitemap" to open your site's sitemap.xml in a new tab and check that it is complete. Use "Download" to save a local copy.
 
 == Frequently Asked Questions ==
 
