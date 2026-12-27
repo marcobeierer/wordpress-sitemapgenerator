@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Show the sitemap</title>
+<!-- Open this file locally. The generator only receives simulated responses. -->
+<sitemap-generator website-url="https://example.test/blog" sitemap-url="https://example.test/blog/sitemap.xml"></sitemap-generator>
+<pre id="result">Running…</pre>
+<script src="../src/js/sitemap-generator-1.1.1.min.js"></script>
+<script>
+	let respond;
+	window.jQuery = {
+		ajax() {
+			return {
+				done(callback) { respond = callback; return this; },
+				fail() {}
+			};
+		}
+	};
+
+	const result = document.getElementById('result');
+	function check(condition, message) {
+		if (!condition) {
+			result.textContent = message;
+			throw new Error(message);
+		}
+	}
+
+	const [generator] = riot.mount('sitemap-generator');
+	respond({ Running: false });
+	const liveLink = () => generator.root.querySelector('a:not([download])');
+	check(!liveLink(), 'Unexpected link before generation');
+
+	for (const saved of [true, false]) {
+		generator.generate();
+		const headers = { 'Content-Type': 'application/xml', 'X-Sitemap-Saved': saved ? '1' : null };
+		respond(null, 'success', {
+			responseText: '<urlset/>',
+			getResponseHeader: name => headers[name] || null
+		});
+		const download = generator.root.querySelector('a[download="sitemap.xml"]');
+		check(download && download.href.startsWith('blob:'), 'Missing download');
+		if (saved) {
+			check(liveLink() && liveLink().href === 'https://example.test/blog/sitemap.xml', 'Missing public sitemap URL');
+		} else {
+			check(!liveLink(), 'Unexpected link after an unconfirmed write');
+		}
+	}
+	result.textContent = 'PASS';
+</script>

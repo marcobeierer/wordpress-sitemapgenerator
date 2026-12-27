@@ -57,6 +57,7 @@ function sitemap_generator_page() {
 				proxy-url="<?php echo esc_url(admin_url('admin-ajax.php?action=sitemap_proxy&_ajax_nonce=' . wp_create_nonce('sitemap_proxy'))); ?>"
 				website-url="<?php echo esc_attr($websiteURL); ?>"
 				sitemap-filename="sitemap.xml"
+				sitemap-url="<?php echo esc_url(home_url('/sitemap.xml')); ?>"
 				token="<?php echo esc_attr(get_option('sitemap-generator-token', '')); ?>"
 				system-name="WordPress"
 				max-fetchers="<?php echo (int) get_option('sitemap-generator-max-fetchers', 3); ?>"
@@ -104,7 +105,7 @@ function load_sitemap_generator_admin_scripts($hook) {
 		wp_enqueue_script('jquery');
 
 		$sitemapGeneratorURL = plugins_url('js/sitemap-generator-1.1.1.min.js', __FILE__);
-		wp_enqueue_script('sitemap_generator_sitemapgeneratorjs', $sitemapGeneratorURL, array('jquery'), '1.1.1');
+		wp_enqueue_script('sitemap_generator_sitemapgeneratorjs', $sitemapGeneratorURL, array('jquery'), '1.1.1-1');
 		wp_add_inline_script('sitemap_generator_sitemapgeneratorjs', "jQuery(document).ready(function() { riot.mount('*', {}); });");
 
 		$cssURL = plugins_url('css/wrapped.min.css', __FILE__);
@@ -202,8 +203,10 @@ function sitemap_proxy_callback() {
 		if ($reader->isValid()) { // TODO check if empty?
 			$rootPath = get_home_path();
 			if ($rootPath != '') {
-				$success = file_put_contents($rootPath . DIRECTORY_SEPARATOR . 'sitemap.xml', $responseBody); // TODO handle and report error
-				if ($success === false) {
+				$written = file_put_contents($rootPath . DIRECTORY_SEPARATOR . 'sitemap.xml', $responseBody);
+				if ($written === strlen($responseBody)) {
+					header('X-Sitemap-Saved: 1');
+				} else {
 					$statusCode = 500;
 					$responseBody = json_encode('could not write sitemap to disk');
 					header('X-Write-Error: 1');
